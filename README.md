@@ -15,6 +15,7 @@ npm i @fastify/cors
 
 | Plugin version | Fastify version |
 | ---------------|-----------------|
+| `>=12.x`       | `^6.x`          |
 | `^11.x`        | `^5.x`          |
 | `^10.x`        | `^5.x`          |
 | `^8.x`         | `^4.x`          |
