@@ -309,7 +309,7 @@ function isRequestOriginAllowed (reqOrigin, allowedOrigin) {
 }
 
 const _fastifyCors = fp(fastifyCors, {
-  fastify: '5.x',
+  fastify: '6.x',
   name: '@fastify/cors'
 })
 
