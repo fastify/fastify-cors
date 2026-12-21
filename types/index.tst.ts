@@ -21,6 +21,7 @@ app.register(fastifyCors, {
   exposedHeaders: 'authorization',
   maxAge: 13000,
   cacheControl: 13000,
+  allowPrivateNetwork: true,
   preflightContinue: false,
   optionsSuccessStatus: 200,
   preflight: false,

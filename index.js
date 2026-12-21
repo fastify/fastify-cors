@@ -3,6 +3,7 @@
 const fp = require('fastify-plugin')
 const {
   addAccessControlRequestHeadersToVaryHeader,
+  addAccessControlRequestPrivateNetworkToVaryHeader,
   addOriginToVaryHeader
 } = require('./vary')
 
@@ -16,6 +17,7 @@ const defaultOptions = {
   exposedHeaders: null,
   allowedHeaders: null,
   maxAge: null,
+  allowPrivateNetwork: false,
   preflight: true,
   strictPreflight: true
 }
@@ -262,6 +264,13 @@ function addPreflightHeaders (req, reply, corsOptions) {
 
   if (corsOptions.cacheControl) {
     reply.header('Cache-Control', corsOptions.cacheControl)
+  }
+
+  if (corsOptions.allowPrivateNetwork) {
+    addAccessControlRequestPrivateNetworkToVaryHeader(reply)
+    if (req.headers['access-control-request-private-network'] === 'true') {
+      reply.header('Access-Control-Allow-Private-Network', 'true')
+    }
   }
 }
 
