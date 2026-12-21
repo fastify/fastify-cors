@@ -588,3 +588,39 @@ test('delegator + hideOptionsRoute:false → OPTIONS route is visible', async t 
   t.assert.ok(app)
   await app.close()
 })
+
+test('Should omit access-control-max-age for invalid maxAge values', async t => {
+  for (const maxAge of [NaN, -1, 1.5]) {
+    const fastify = Fastify()
+    await fastify.register(cors, { maxAge })
+
+    const res = await fastify.inject({
+      method: 'OPTIONS',
+      url: '/',
+      headers: {
+        'access-control-request-method': 'GET',
+        origin: 'example.com'
+      }
+    })
+    t.assert.strictEqual(res.statusCode, 204)
+    t.assert.strictEqual(res.headers['access-control-max-age'], undefined)
+  }
+})
+
+test('Should omit cache-control for a negative cacheControl value', async t => {
+  t.plan(2)
+
+  const fastify = Fastify()
+  await fastify.register(cors, { cacheControl: -5 })
+
+  const res = await fastify.inject({
+    method: 'OPTIONS',
+    url: '/',
+    headers: {
+      'access-control-request-method': 'GET',
+      origin: 'example.com'
+    }
+  })
+  t.assert.strictEqual(res.statusCode, 204)
+  t.assert.strictEqual(res.headers['cache-control'], undefined)
+})
