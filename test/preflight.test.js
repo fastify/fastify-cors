@@ -588,3 +588,66 @@ test('delegator + hideOptionsRoute:false → OPTIONS route is visible', async t 
   t.assert.ok(app)
   await app.close()
 })
+
+test('Should allow private network access when requested and enabled', async t => {
+  t.plan(4)
+
+  const fastify = Fastify()
+  await fastify.register(cors, { allowPrivateNetwork: true })
+
+  const res = await fastify.inject({
+    method: 'OPTIONS',
+    url: '/',
+    headers: {
+      'access-control-request-method': 'GET',
+      'access-control-request-private-network': 'true',
+      origin: 'example.com'
+    }
+  })
+  t.assert.ok(res)
+  t.assert.strictEqual(res.statusCode, 204)
+  t.assert.strictEqual(res.headers['access-control-allow-private-network'], 'true')
+  t.assert.strictEqual(
+    res.headers.vary,
+    'Access-Control-Request-Headers, Access-Control-Request-Private-Network'
+  )
+})
+
+test('Should not allow private network access unless requested', async t => {
+  t.plan(3)
+
+  const fastify = Fastify()
+  await fastify.register(cors, { allowPrivateNetwork: true })
+
+  const res = await fastify.inject({
+    method: 'OPTIONS',
+    url: '/',
+    headers: {
+      'access-control-request-method': 'GET',
+      origin: 'example.com'
+    }
+  })
+  t.assert.ok(res)
+  t.assert.strictEqual(res.statusCode, 204)
+  t.assert.strictEqual(res.headers['access-control-allow-private-network'], undefined)
+})
+
+test('Should not allow private network access by default', async t => {
+  t.plan(3)
+
+  const fastify = Fastify()
+  await fastify.register(cors)
+
+  const res = await fastify.inject({
+    method: 'OPTIONS',
+    url: '/',
+    headers: {
+      'access-control-request-method': 'GET',
+      'access-control-request-private-network': 'true',
+      origin: 'example.com'
+    }
+  })
+  t.assert.ok(res)
+  t.assert.strictEqual(res.statusCode, 204)
+  t.assert.strictEqual(res.headers['access-control-allow-private-network'], undefined)
+})

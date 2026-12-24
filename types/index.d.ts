@@ -77,6 +77,12 @@ declare namespace fastifyCors {
      */
     cacheControl?: number | string;
     /**
+     * Configures the Access-Control-Allow-Private-Network CORS header.
+     * Set to true to pass the header on preflight requests that send
+     * `Access-Control-Request-Private-Network: true`, otherwise it is omitted.
+     */
+    allowPrivateNetwork?: boolean;
+    /**
      * Pass the CORS preflight response to the route handler (default: false).
      */
     preflightContinue?: boolean;
