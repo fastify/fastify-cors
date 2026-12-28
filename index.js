@@ -217,7 +217,15 @@ function addCorsHeadersHandler (fastify, globalOptions, req, reply, next) {
 }
 
 function addCorsHeaders (req, reply, originOption, corsOptions) {
-  const origin = getAccessControlAllowOriginHeader(req.headers.origin, originOption)
+  let origin = getAccessControlAllowOriginHeader(req.headers.origin, originOption)
+
+  // A wildcard cannot be paired with credentials: the browser's CORS check fails every
+  // credentialed response that carries `*`, so reflect the request origin instead.
+  // https://fetch.spec.whatwg.org/#cors-check
+  if (origin === '*' && corsOptions.credentials && req.headers.origin) {
+    origin = req.headers.origin
+    addOriginToVaryHeader(reply)
+  }
   // In the case of origin not allowed the header is not
   // written in the response.
   // https://github.com/fastify/fastify-cors/issues/127
