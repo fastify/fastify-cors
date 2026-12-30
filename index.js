@@ -162,7 +162,10 @@ function addCorsHeadersHandler (fastify, globalOptions, req, reply, next) {
     return next()
   }
 
-  const options = { ...globalOptions, ...req.routeOptions.config?.cors }
+  const options = normalizeCorsOptions(
+    { ...globalOptions, ...req.routeOptions.config?.cors },
+    globalOptions.dynamic
+  )
 
   if ((typeof options.origin !== 'string' && options.origin !== false) || options.dynamic) {
     // Always set Vary header for non-static origin option

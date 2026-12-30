@@ -1287,3 +1287,53 @@ test('Should support route-level config', async t => {
   t.assert.strictEqual(resDisabled.statusCode, 200)
   t.assert.strictEqual(resDisabled.headers['access-control-allow-origin'], undefined)
 })
+
+test('Should normalize route-level cacheControl option', async t => {
+  t.plan(4)
+
+  const fastify = Fastify()
+  fastify.register(cors, {
+    origin: 'https://example.com'
+  })
+
+  fastify.options('/route-cache-control', {
+    config: {
+      cors: {
+        cacheControl: 321
+      }
+    }
+  }, (_req, reply) => {
+    reply.send('ok')
+  })
+
+  fastify.options('/route-cache-control-invalid', {
+    config: {
+      cors: {
+        cacheControl: true
+      }
+    }
+  }, (_req, reply) => {
+    reply.send('ok')
+  })
+
+  const headers = {
+    origin: 'https://example.com',
+    'access-control-request-method': 'GET'
+  }
+
+  const res = await fastify.inject({
+    method: 'OPTIONS',
+    url: '/route-cache-control',
+    headers
+  })
+  t.assert.strictEqual(res.statusCode, 204)
+  t.assert.strictEqual(res.headers['cache-control'], 'max-age=321')
+
+  const resInvalid = await fastify.inject({
+    method: 'OPTIONS',
+    url: '/route-cache-control-invalid',
+    headers
+  })
+  t.assert.strictEqual(resInvalid.statusCode, 204)
+  t.assert.strictEqual(resInvalid.headers['cache-control'], undefined)
+})
