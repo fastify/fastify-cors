@@ -145,12 +145,17 @@ function normalizeCorsOptions (opts, dynamic) {
   if (Array.isArray(opts.origin) && opts.origin.indexOf('*') !== -1) {
     corsOptions.origin = '*'
   }
-  if (Number.isInteger(corsOptions.cacheControl)) {
+  if (Number.isInteger(corsOptions.cacheControl) && corsOptions.cacheControl >= 0) {
     // integer numbers are formatted this way
     corsOptions.cacheControl = `max-age=${corsOptions.cacheControl}`
   } else if (typeof corsOptions.cacheControl !== 'string') {
     // strings are applied directly and any other value is ignored
     corsOptions.cacheControl = null
+  }
+  if (!Number.isInteger(corsOptions.maxAge) || corsOptions.maxAge < 0) {
+    // only a non-negative integer is a valid max-age, anything else
+    // (NaN, a fraction, a negative number) is ignored
+    corsOptions.maxAge = null
   }
   corsOptions.dynamic = dynamic || false
   return corsOptions
