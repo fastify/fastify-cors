@@ -1287,3 +1287,59 @@ test('Should support route-level config', async t => {
   t.assert.strictEqual(resDisabled.statusCode, 200)
   t.assert.strictEqual(resDisabled.headers['access-control-allow-origin'], undefined)
 })
+
+test('Should reflect the request origin when credentials are enabled with a wildcard origin', async t => {
+  t.plan(8)
+
+  const fastify = Fastify()
+  fastify.register(cors, { credentials: true })
+
+  fastify.get('/', (_req, reply) => {
+    reply.send('ok')
+  })
+
+  let res = await fastify.inject({
+    method: 'GET',
+    url: '/',
+    headers: { origin: 'https://app.example' }
+  })
+  t.assert.strictEqual(res.headers['access-control-allow-origin'], 'https://app.example')
+  t.assert.strictEqual(res.headers['access-control-allow-credentials'], 'true')
+  t.assert.strictEqual(res.headers.vary, 'Origin')
+
+  res = await fastify.inject({
+    method: 'OPTIONS',
+    url: '/',
+    headers: {
+      origin: 'https://app.example',
+      'access-control-request-method': 'GET'
+    }
+  })
+  t.assert.strictEqual(res.statusCode, 204)
+  t.assert.strictEqual(res.headers['access-control-allow-origin'], 'https://app.example')
+  t.assert.strictEqual(res.headers['access-control-allow-credentials'], 'true')
+  t.assert.match(res.headers.vary, /\bOrigin\b/)
+
+  res = await fastify.inject({ method: 'GET', url: '/' })
+  t.assert.strictEqual(res.headers['access-control-allow-origin'], '*')
+})
+
+test('Should reflect the request origin for a wildcard entry in an origin list with credentials', async t => {
+  t.plan(3)
+
+  const fastify = Fastify()
+  fastify.register(cors, { origin: ['https://other.example', '*'], credentials: true })
+
+  fastify.get('/', (_req, reply) => {
+    reply.send('ok')
+  })
+
+  const res = await fastify.inject({
+    method: 'GET',
+    url: '/',
+    headers: { origin: 'https://app.example' }
+  })
+  t.assert.strictEqual(res.headers['access-control-allow-origin'], 'https://app.example')
+  t.assert.strictEqual(res.headers['access-control-allow-credentials'], 'true')
+  t.assert.strictEqual(res.headers.vary, 'Origin')
+})
