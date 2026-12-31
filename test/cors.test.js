@@ -743,6 +743,81 @@ test('Server error if origin option is falsy but not false', async t => {
   })
 })
 
+for (const origin of [42, {}, ['example.com', 42], null]) {
+  test(`Should error on invalid origin option: ${JSON.stringify(origin)}`, async t => {
+    const fastify = Fastify()
+    await t.assert.rejects(
+      async () => fastify.register(cors, { origin }),
+      (err) => {
+        t.assert.strictEqual(err.name, 'TypeError')
+        t.assert.strictEqual(err.message, '@fastify/cors: Invalid origin option provided.')
+        return true
+      }
+    )
+  })
+}
+
+test('Should error if the origin function resolves to an invalid origin option', async t => {
+  t.plan(2)
+
+  const fastify = Fastify()
+  fastify.register(cors, {
+    origin: (_origin, cb) => cb(null, 42)
+  })
+
+  fastify.get('/', (_req, reply) => {
+    reply.send('ok')
+  })
+
+  const res = await fastify.inject({
+    method: 'GET',
+    url: '/',
+    headers: { origin: 'example.com' }
+  })
+  t.assert.strictEqual(res.statusCode, 500)
+  t.assert.deepStrictEqual(res.json(), { statusCode: 500, error: 'Internal Server Error', message: 'Invalid CORS origin option' })
+})
+
+test('Should error if a delegator resolves to an invalid origin option', async t => {
+  t.plan(2)
+
+  const fastify = Fastify()
+  fastify.register(cors, {
+    delegator: async (_req) => ({ origin: 42 })
+  })
+
+  fastify.get('/', (_req, reply) => {
+    reply.send('ok')
+  })
+
+  const res = await fastify.inject({
+    method: 'GET',
+    url: '/',
+    headers: { origin: 'example.com' }
+  })
+  t.assert.strictEqual(res.statusCode, 500)
+  t.assert.deepStrictEqual(res.json(), { statusCode: 500, error: 'Internal Server Error', message: 'Invalid CORS origin option' })
+})
+
+test('Should error if a route-level cors config has an invalid origin option', async t => {
+  t.plan(2)
+
+  const fastify = Fastify()
+  fastify.register(cors)
+
+  fastify.get('/', { config: { cors: { origin: 42 } } }, (_req, reply) => {
+    reply.send('ok')
+  })
+
+  const res = await fastify.inject({
+    method: 'GET',
+    url: '/',
+    headers: { origin: 'example.com' }
+  })
+  t.assert.strictEqual(res.statusCode, 500)
+  t.assert.deepStrictEqual(res.json(), { statusCode: 500, error: 'Internal Server Error', message: 'Invalid CORS origin option' })
+})
+
 test('Allow only request from a specific origin', async t => {
   t.plan(5)
 

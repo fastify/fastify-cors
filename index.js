@@ -41,6 +41,26 @@ function validateHook (value, next) {
   return false
 }
 
+function isValidOriginValue (value) {
+  return typeof value === 'string' ||
+    typeof value === 'boolean' ||
+    value instanceof RegExp
+}
+
+function isValidOriginOption (origin) {
+  return Array.isArray(origin)
+    ? origin.every(isValidOriginValue)
+    : isValidOriginValue(origin)
+}
+
+function validateOriginOption (value, next) {
+  if (isValidOriginOption(value)) {
+    return true
+  }
+  next(new TypeError('@fastify/cors: Invalid origin option provided.'))
+  return false
+}
+
 function fastifyCors (fastify, opts, next) {
   fastify.decorateRequest('corsPreflightEnabled', false)
 
@@ -55,6 +75,7 @@ function fastifyCors (fastify, opts, next) {
   } else {
     const corsOptions = normalizeCorsOptions(opts)
     if (!validateHook(corsOptions.hook, next)) return
+    if (typeof corsOptions.origin !== 'function' && !validateOriginOption(corsOptions.origin, next)) return
     if (hookWithPayload.indexOf(corsOptions.hook) !== -1) {
       fastify.addHook(corsOptions.hook, function handleCors (req, reply, _payload, next) {
         addCorsHeadersHandler(fastify, corsOptions, req, reply, next)
@@ -184,6 +205,10 @@ function addCorsHeadersHandler (fastify, globalOptions, req, reply, next) {
 
     // Falsy values are invalid
     if (!resolvedOriginOption) {
+      return next(new Error('Invalid CORS origin option'))
+    }
+
+    if (!isValidOriginOption(resolvedOriginOption)) {
       return next(new Error('Invalid CORS origin option'))
     }
 
