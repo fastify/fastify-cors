@@ -71,6 +71,7 @@ You can use it as is without passing any option or you can configure it as expla
 * `credentials`: Configures the **Access-Control-Allow-Credentials** CORS header. Set to `true` to pass the header; otherwise, it is omitted.
 * `maxAge`: Configures the **Access-Control-Max-Age** CORS header in seconds. Set to an integer to pass the header; otherwise, it is omitted.
 * `cacheControl`: Configures the **Cache-Control** header for CORS preflight responses. Set to an integer to pass the header as `Cache-Control: max-age=${cacheControl}`, or set to a string to pass the header as `Cache-Control: ${cacheControl}`. Otherwise, the header is omitted.
+* `allowPrivateNetwork`: Configures the **Access-Control-Allow-Private-Network** CORS header. Set to `true` to pass the header on preflight requests that send `Access-Control-Request-Private-Network: true`, for example when a public website needs to reach a server on a private network. Otherwise, it is omitted.
 * `preflightContinue`: Passes the CORS preflight response to the route handler. Default: `false`.
 * `optionsSuccessStatus`: Provides a status code for successful `OPTIONS` requests, as some legacy browsers (IE11, various SmartTVs) choke on `204`.
 * `preflight`: Disables preflight by passing `false`. Default: `true`.

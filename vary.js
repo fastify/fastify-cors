@@ -108,4 +108,5 @@ function createAddFieldnameToVary (fieldname) {
 module.exports.createAddFieldnameToVary = createAddFieldnameToVary
 module.exports.addOriginToVaryHeader = createAddFieldnameToVary('Origin')
 module.exports.addAccessControlRequestHeadersToVaryHeader = createAddFieldnameToVary('Access-Control-Request-Headers')
+module.exports.addAccessControlRequestPrivateNetworkToVaryHeader = createAddFieldnameToVary('Access-Control-Request-Private-Network')
 module.exports.parse = parse
